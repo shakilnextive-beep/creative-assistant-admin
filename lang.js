@@ -62,7 +62,7 @@
     'সেভ করুন': 'Save', 'সেভ হয়েছে — ইউজাররা Manager-এ এগুলোই দেখবে': 'Saved — users see these in the Manager',
     '১ Key = ১ কম্পিউটার। অন্য PC-তে চালাতে চাইলে': '1 key = 1 computer. To use it on another PC',
     '🔍 নাম, ইমেইল, TrxID…': '🔍 Name, e-mail, TrxID…', '🔍 Key, নাম, ইমেইল, কম্পিউটার…': '🔍 Key, name, e-mail, computer…',
-    '🔍 নাম বা ইমেইল…': '🔍 Name or e-mail…', 'দিন।': '.'
+    '🔍 নাম বা ইমেইল…': '🔍 Name or e-mail…', 'Inbox-এ না পেলে Spam folder-এ দেখুন।': 'Not in your Inbox? Look in the Spam folder.', 'দিন।': '.'
   };
   var DIG = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
   var MON = { 'জানু': 'Jan', 'ফেব': 'Feb', 'মার্চ': 'Mar', 'এপ্রি': 'Apr', 'মে': 'May', 'জুন': 'Jun', 'জুল': 'Jul', 'আগ': 'Aug', 'সেপ': 'Sep', 'অক্টো': 'Oct', 'নভে': 'Nov', 'ডিসে': 'Dec' };

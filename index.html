@@ -404,7 +404,7 @@ td small{color:var(--mut)}
     $('lMsg').className = 'msg'; $('lMsg').textContent = '…';
     var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.href.split('#')[0].split('?')[0] });
     if (r.error) { $('lMsg').className = 'msg err'; $('lMsg').textContent = 'মেইল পাঠানো গেল না: ' + r.error.message; return; }
-    $('lMsg').className = 'msg ok'; $('lMsg').textContent = em + '-এ একটা মেইল গেছে। মেইলের "Reset Password" link এই একই browser-এ খুলুন — নতুন পাসওয়ার্ড দেওয়ার ঘর আসবে।';
+    $('lMsg').className = 'msg ok'; $('lMsg').textContent = em + '-এ একটা মেইল গেছে। মেইলের "Reset Password" link এই একই browser-এ খুলুন — নতুন পাসওয়ার্ড দেওয়ার ঘর আসবে। Inbox-এ না পেলে Spam folder-এ দেখুন।';
   };
   $('rShow').onchange = function () { $('rPass').type = $('rPass2').type = this.checked ? 'text' : 'password'; };
   $('rPass2').onkeydown = function (e) { if (e.key === 'Enter') $('rGo').click(); };
