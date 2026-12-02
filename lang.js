@@ -41,6 +41,8 @@
     'Confirm হয়েছে': 'Confirmed', 'অপেক্ষায়': 'Waiting', 'বাতিল': 'Rejected', 'পেমেন্ট বাতিল': 'Reject payment',
     'বাতিল করুন': 'Reject', '✕ বাতিল': '✕ Reject', 'কারণ (ইউজার দেখবে)': 'Reason (the user will see it)',
     'TrxID মেলেনি': 'TrxID did not match', 'বাতিল হলো — ইউজার Manager-এ কারণ দেখবে': 'Rejected — the user sees the reason in the Manager',
+    'Smart Cut · ১ মাস': 'Smart Cut · 1 month', '+৩০ দিন': '+30 days', 'Smart Cut আরও ৩০ দিন চালু করা হলো': 'Smart Cut extended by 30 days',
+    'Smart Cut — প্রতি মাসের দাম (টাকা)': 'Smart Cut — price per month (taka)', '-এর Smart Cut চালু হলো — চলবে': ' — Smart Cut is on until',
     '✉ আবার পাঠান': '✉ Send again', '✉ ইমেইলে পাঠানো হচ্ছে…': '✉ Sending by e-mail…', '✉ পাঠানো হচ্ছে…': '✉ Sending…',
     '✓ Key ইমেইলে পাঠানো হয়েছে:': '✓ Key sent by e-mail to', 'মেইল গেল না:': 'E-mail not sent:',
     'এক মিনিট পরে আবার পাঠান (একই ইমেইলে খুব তাড়াতাড়ি পাঠানো যায় না)।': 'Send again in a minute (the same address cannot get mails that fast).',

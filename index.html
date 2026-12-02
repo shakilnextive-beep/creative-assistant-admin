@@ -225,18 +225,21 @@ td small{color:var(--mut)}
       list.map(function (o) {
         var st = o.status === 'pending' ? '<button class="a y" data-ok="' + o.id + '">✓ Confirm</button><button class="a n" data-no="' + o.id + '">✕ বাতিল</button>'
           : o.status === 'confirmed' ? '<span class="t t-ok">Confirm হয়েছে</span>' : '<span class="t t-no">বাতিল</span>' + (o.note ? ' <small>' + esc(o.note) + '</small>' : '');
-        return '<tr><td>' + ago(o.created_at) + '</td><td>' + esc(o.name) + '<br><small>' + esc(o.email) + '</small></td><td><span class="t t-' + o.method + '">' + METHOD[o.method] + '</span></td><td>' + esc(o.sender) + '</td><td><b>' + esc(o.trx_id) + '</b></td><td>' + money(o.amount) + '</td><td>' + st + '</td></tr>';
+        return '<tr><td>' + ago(o.created_at) + '<br>' + (o.product === 'smartcut' ? '<span class="t t-gold">Smart Cut · ১ মাস</span>' : '<span class="t t-lock">EditX</span>') + '</td><td>' + esc(o.name) + '<br><small>' + esc(o.email) + '</small></td><td><span class="t t-' + o.method + '">' + METHOD[o.method] + '</span></td><td>' + esc(o.sender) + '</td><td><b>' + esc(o.trx_id) + '</b></td><td>' + money(o.amount) + '</td><td>' + st + '</td></tr>';
       }).join('') + '</table></div>';
   }
   function keyRows(list) {
     if (!list.length) return '<div class="empty">এখনো কোনো Key নেই</div>';
-    return '<div class="wrapx"><table><tr><th>Key</th><th>ইউজার</th><th>অবস্থা</th><th>কম্পিউটার</th><th>তৈরি</th><th></th></tr>' +
+    return '<div class="wrapx"><table><tr><th>Key</th><th>ইউজার</th><th>অবস্থা</th><th>কম্পিউটার</th><th>Smart Cut</th><th>তৈরি</th><th></th></tr>' +
       list.map(function (l) {
+        var sd = l.smartcut_until ? Math.ceil((new Date(l.smartcut_until) - Date.now()) / 86400e3) : null;
+        var sc = sd == null ? '—' : sd > 0 ? '<span class="t t-ok">আরও ' + sd + ' দিন</span>' : '<span class="t t-no">শেষ</span>';
+        sc += ' <button class="a g" data-sc="' + l.id + '">+৩০ দিন</button>';
         var st = l.status !== 'active' ? '<span class="t t-no">বন্ধ</span>' : l.device_name ? '<span class="t t-lock">🔒 লক</span>' + (l.allow_move ? ' <span class="t t-gold">PC বদলানো যাবে</span>' : '') : '<span class="t t-wait">নতুন · বসানো হয়নি</span>';
         var b = '<button class="a g" data-copy="' + esc(l.key) + '">📋 কপি</button><button class="a g" data-mail="' + l.id + '">✉ ইমেইল</button>';
         if (l.status === 'active' && l.device_name && !l.allow_move) b += '<button class="a g" data-move="' + l.id + '">PC বদলের অনুমতি</button>';
         b += l.status === 'active' ? '<button class="a n" data-off="' + l.id + '">বন্ধ করুন</button>' : '<button class="a g" data-on="' + l.id + '">আবার চালু</button>';
-        return '<tr><td><span class="key">' + esc(l.key) + '</span></td><td>' + esc(nameOf(l.user_id)) + '<br><small>' + esc(mailOf(l.user_id)) + '</small></td><td>' + st + '</td><td>' + (l.device_name ? esc(l.device_name) + ' · ' + esc(l.device_os || '') : '—') + '</td><td>' + ago(l.created_at) + '</td><td>' + b + '</td></tr>';
+        return '<tr><td><span class="key">' + esc(l.key) + '</span></td><td>' + esc(nameOf(l.user_id)) + '<br><small>' + esc(mailOf(l.user_id)) + '</small></td><td>' + st + '</td><td>' + (l.device_name ? esc(l.device_name) + ' · ' + esc(l.device_os || '') : '—') + '</td><td>' + sc + '</td><td>' + ago(l.created_at) + '</td><td>' + b + '</td></tr>';
       }).join('') + '</table></div>';
   }
   var KIND = { login: 'লগইন', order: 'পেমেন্ট পাঠিয়েছে', activate: 'Key চালু করেছে', activate_refused: '⚠ অন্য PC-তে Key দিতে চেয়েছে', tool: 'Tool চালিয়েছে' };
@@ -284,7 +287,8 @@ td small{color:var(--mut)}
       var row = function (k, lab) { var v = p[k] || {}; return '<div style="display:grid;grid-template-columns:1fr 130px;gap:8px"><label class="field"><span>' + lab + ' নম্বর</span><input data-pay="' + k + '" value="' + esc(v.number || '') + '" placeholder="01XXXXXXXXX"></label><label class="field"><span>ধরন</span><select data-ptype="' + k + '">' + ['Personal', 'Agent', 'Merchant'].map(function (t) { return '<option' + (v.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label></div>'; };
       return '<div class="head"><h2>সেটিংস</h2></div><div class="grid2">' +
         '<div class="panel"><h3>দাম</h3><div class="pad"><label class="field"><span>EditX-এর দাম (টাকা) — খালি রাখলে ইউজার দাম দেখবে না</span><input id="sPrice" type="number" min="0" value="' + (pr.amount == null ? '' : pr.amount) + '"></label>' +
-        '<label class="field"><span>দামের পাশে লেখা</span><input id="sLabel" value="' + esc(pr.label || '') + '"></label></div></div>' +
+        '<label class="field"><span>দামের পাশে লেখা</span><input id="sLabel" value="' + esc(pr.label || '') + '"></label>' +
+        '<label class="field"><span>Smart Cut — প্রতি মাসের দাম (টাকা)</span><input id="sScPrice" type="number" min="0" value="' + (((s.price_smartcut || {}).amount) == null ? '' : s.price_smartcut.amount) + '"></label></div></div>' +
         '<div class="panel"><h3>কোথায় টাকা পাঠাবে</h3><div class="pad">' + row('bkash', 'bKash') + row('nagad', 'Nagad') + row('rocket', 'Rocket') +
         '<label class="field"><span>ব্যাংক (অ্যাকাউন্টের নাম, নম্বর, ব্যাংক, শাখা)</span><textarea id="sBank" rows="3">' + esc((p.bank || {}).text || '') + '</textarea></label></div></div>' +
         '<div class="panel"><h3>যোগাযোগ</h3><div class="pad"><label class="field"><span>WhatsApp নম্বর</span><input id="sWa" value="' + esc(c.whatsapp || '') + '"></label>' +
@@ -330,6 +334,7 @@ td small{color:var(--mut)}
         document.querySelectorAll('[data-pay]').forEach(function (i) { pay[i.dataset.pay] = { number: i.value.trim(), type: document.querySelector('[data-ptype="' + i.dataset.pay + '"]').value }; });
         var rows = [
           { key: 'price', value: { amount: $('sPrice').value === '' ? null : Number($('sPrice').value), label: $('sLabel').value.trim() } },
+          { key: 'price_smartcut', value: { amount: $('sScPrice').value === '' ? null : Number($('sScPrice').value), label: 'Smart Cut · ১ মাস' } },
           { key: 'payment', value: pay },
           { key: 'contact', value: { whatsapp: $('sWa').value.trim(), email: $('sMail').value.trim() } }
         ];
@@ -343,7 +348,7 @@ td small{color:var(--mut)}
     v.querySelectorAll('[data-ok]').forEach(function (b) {
       b.onclick = async function () {
         b.disabled = true; var o = data.orders.find(function (x) { return String(x.id) === b.dataset.ok; });
-        try { var r = String(await rpc('confirm_order', { p_order: Number(b.dataset.ok) })).split('|'); await load(); showKey(r[0], o && o.email, o && o.name, r[1]); } catch (e) { b.disabled = false; toast(e.message, true); }
+        try { var r = String(await rpc('confirm_order', { p_order: Number(b.dataset.ok) })).split('|'); await load(); if (r[0] === 'SMARTCUT') toast('✓ ' + ((o && o.name) || '') + '-এর Smart Cut চালু হলো — চলবে ' + r[1] + ' পর্যন্ত'); else showKey(r[0], o && o.email, o && o.name, r[1]); } catch (e) { b.disabled = false; toast(e.message, true); }
       };
     });
     v.querySelectorAll('[data-no]').forEach(function (b) {
@@ -356,6 +361,7 @@ td small{color:var(--mut)}
     v.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { copy(b.dataset.copy); }; });
     v.querySelectorAll('[data-mail]').forEach(function (b) { b.onclick = async function () { b.disabled = true; var r = await sendKeyMail(Number(b.dataset.mail)); b.disabled = false; toast(r.msg, !r.ok); }; });
     v.querySelectorAll('[data-move]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.move), { allow_move: true }); await load(); toast('ইউজার এখন নতুন কম্পিউটারে Key দিতে পারবে। দিলেই পুরোনোটা ছেড়ে যাবে।'); } catch (e) { toast(e.message, true); } }; });
+    v.querySelectorAll('[data-sc]').forEach(function (b) { b.onclick = async function () { var l = data.licenses.find(function (x) { return String(x.id) === b.dataset.sc; }); var base = Math.max(Date.now(), l.smartcut_until ? new Date(l.smartcut_until).getTime() : 0); try { await upd('licenses', l.id, { smartcut_until: new Date(base + 30 * 86400e3).toISOString() }); await load(); toast('Smart Cut আরও ৩০ দিন চালু করা হলো'); } catch (e) { toast(e.message, true); } }; });
     v.querySelectorAll('[data-off]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.off), { status: 'disabled' }); await load(); toast('Key বন্ধ করা হলো'); } catch (e) { toast(e.message, true); } }; });
     v.querySelectorAll('[data-on]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.on), { status: 'active' }); await load(); toast('Key আবার চালু'); } catch (e) { toast(e.message, true); } }; });
   }
