@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creative Assistant</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+/* Where a buyer lands after the Confirm link in the sign-up e-mail (Manager signUp sends redirect_to here). */
+:root{--ink:#e6edf3;--mut:#c9d2ff}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:linear-gradient(135deg,#010c71,#0000c8);color:var(--ink);font:15px "Segoe UI","Nirmala UI","Hind Siliguri",-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden}
+body:before,body:after{content:"";position:absolute;width:70vmax;aspect-ratio:1;border-radius:50%;filter:blur(30px);pointer-events:none}
+body:before{left:-20vmax;top:-25vmax;background:radial-gradient(circle,#2a4bff 0,rgba(42,75,255,.5) 30%,transparent 65%);animation:a 16s ease-in-out infinite alternate}
+body:after{right:-25vmax;bottom:-30vmax;background:radial-gradient(circle,#6a2bff 0,rgba(106,43,255,.5) 30%,transparent 65%);animation:b 20s ease-in-out infinite alternate}
+@keyframes a{to{transform:translate(18vmax,22vmax) scale(1.1)}}@keyframes b{to{transform:translate(-22vmax,-12vmax) scale(1.1)}}
+.card{position:relative;z-index:1;background:rgba(8,11,30,.72);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:30px 28px;max-width:420px;width:100%;text-align:center;backdrop-filter:blur(8px)}
+.logo{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,40,.45)}
+h1{font-size:22px;margin:18px 0 8px}p{color:var(--mut);margin:0 0 6px;line-height:1.6}
+.ok{width:46px;height:46px;border-radius:50%;background:#16803c;display:inline-flex;align-items:center;justify-content:center;font-size:24px;margin-top:14px}
+.err .ok{background:#a3262c}
+.en{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){body:before,body:after{animation:none}}
+</style></head><body>
+<div class="card" id="c">
+  <img class="logo" src="logo.png" alt="Creative Assistant">
+  <div class="ok" id="mark">✓</div>
+  <h1 id="h">আপনার ই-মেইল নিশ্চিত হয়েছে</h1>
+  <p id="p">এখন Creative Assistant app-এ ফিরে গিয়ে আপনার ই-মেইল আর পাসওয়ার্ড দিয়ে লগইন করুন। এই পাতা বন্ধ করে দিতে পারেন।</p>
+  <p class="en" id="e">Your e-mail is confirmed. Go back to the Creative Assistant app and log in with your e-mail and password. You can close this page.</p>
+</div>
+<script>
+  // Supabase puts an error in the address when the link is old or used: show that instead of "confirmed".
+  var q = new URLSearchParams((location.hash || '').replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''));
+  if (q.get('error') || q.get('error_code')) {
+    document.getElementById('c').classList.add('err');
+    document.getElementById('mark').textContent = '!';
+    document.getElementById('h').textContent = 'লিংকটা আর কাজ করছে না';
+    document.getElementById('p').textContent = 'লিংকের সময় শেষ হয়ে গেছে বা আগেই ব্যবহার করা হয়েছে। Creative Assistant app থেকে আবার লগইন করে দেখুন — দরকার হলে আবার মেইল চাইতে পারবেন।';
+    document.getElementById('e').textContent = 'This link has expired or was already used. Try logging in again from the Creative Assistant app; you can ask for a new e-mail there.';
+  }
+  // the tokens in the address are not needed here; remove them from the address bar
+  if (location.hash) history.replaceState(null, '', location.pathname);
+</script>
+</body></html>
