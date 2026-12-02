@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creative Assistant Admin</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root{--bg:#0b0f1a;--side:#080b14;--card:#0f1420;--line:#1c2333;--ink:#e6edf3;--mut:#8b96a5;--blue:#3d6bff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px "Segoe UI","Nirmala UI","Hind Siliguri",-apple-system,sans-serif}
+button,input,select,textarea{font:inherit}
+a{color:#8fa8ff}
+.hide{display:none!important}
+/* login */
+#login{min-height:100%;display:grid;grid-template-columns:1fr 1fr}
+#login .side{background:radial-gradient(circle at 20% 20%,#2a4bff 0,transparent 45%),radial-gradient(circle at 90% 90%,#6a2bff 0,transparent 40%),linear-gradient(135deg,#010c71,#0000c8);padding:40px;display:flex;flex-direction:column;justify-content:center}
+#login .side{position:relative;overflow:hidden;background:linear-gradient(135deg,#010c71,#0000c8)}
+#login .side:before,#login .side:after{content:"";position:absolute;width:90%;aspect-ratio:1;border-radius:50%;filter:blur(30px);pointer-events:none}
+#login .side:before{left:-25%;top:-30%;background:radial-gradient(circle,#2a4bff 0,rgba(42,75,255,.55) 30%,transparent 65%);animation:blobA 16s ease-in-out infinite alternate}
+#login .side:after{right:-30%;bottom:-35%;background:radial-gradient(circle,#6a2bff 0,rgba(106,43,255,.5) 30%,transparent 65%);animation:blobB 20s ease-in-out infinite alternate}
+@keyframes blobA{0%{transform:translate(0,0) scale(1)}50%{transform:translate(22%,18%) scale(1.15)}100%{transform:translate(8%,40%) scale(.95)}}
+@keyframes blobB{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-20%,-14%) scale(1.12)}100%{transform:translate(-36%,-4%) scale(1)}}
+#login .side>*{position:relative;z-index:1}
+#login .side p{color:#c9d2ff;margin:16px 0 0;opacity:0;animation:fadeUp .7s ease .9s forwards}
+.brandbig{display:flex;align-items:center;gap:16px}
+.brandbig .logo{width:68px;height:68px;border-radius:17px;animation:logoIn .8s cubic-bezier(.34,1.56,.64,1) both,logoFloat 5s ease-in-out .8s infinite}
+.brandbig .names{overflow:hidden;padding:2px 6px 2px 0}
+.brandbig .n1{font-size:19px;font-weight:600;color:#dfe5ff;letter-spacing:.2px;animation:slideOut .7s cubic-bezier(.22,1,.36,1) .35s both}
+.brandbig .n2{font-size:38px;font-weight:800;line-height:1.05;animation:slideOut .7s cubic-bezier(.22,1,.36,1) .5s both}
+@keyframes logoIn{0%{opacity:0;transform:scale(.5) rotate(-25deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes logoFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-4deg)}}
+@keyframes slideOut{0%{opacity:0;transform:translateX(-40px)}100%{opacity:1;transform:none}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#login .side:before,#login .side:after,.brandbig .logo,.brandbig .n1,.brandbig .n2,#login .side p{animation:none!important;opacity:1}}
+.lang{display:inline-flex;border:1px solid #2b3550;border-radius:7px;overflow:hidden;font-size:12px}
+.lang button{background:transparent;border:0;color:#9aa6b2;padding:4px 10px;cursor:pointer}.lang button.on{background:#1b3cff;color:#fff}
+#login .form{position:relative}#login .form .lang{position:absolute;top:18px;right:18px}
+#login .form{display:flex;align-items:center;justify-content:center;padding:30px}
+#login .box{width:100%;max-width:330px}
+.logo{width:50px;height:50px;border-radius:13px;display:block;object-fit:contain;box-shadow:0 6px 20px rgba(0,0,40,.45)}
+.field{display:block;margin:12px 0}.field span{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;background:#0a0f1d;border:1px solid #273046;border-radius:8px;padding:10px 11px;color:#fff;outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;padding:10px 16px;font-weight:600;color:#fff;background:linear-gradient(90deg,#1b3cff,#4d75ff);cursor:pointer}
+.btn.full{width:100%}.btn.ghost{background:transparent;border:1px solid #2b3550;color:#c9d4e3}
+.or{display:flex;align-items:center;gap:8px;color:#69709e;font-size:12px;margin:14px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:#232c3d}
+.msg{font-size:13px;margin-top:10px;min-height:18px}.msg.err{color:#ff8a8e}.msg.ok{color:#7be0a8}
+/* app */
+#app{display:grid;grid-template-columns:200px 1fr;min-height:100%}
+nav{background:var(--side);border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column}
+nav .brand{display:flex;gap:9px;align-items:center;font-weight:700;margin:0 4px 18px}nav .brand .logo{width:30px;height:30px;font-size:12px;border-radius:8px}
+nav .it{padding:9px 10px;border-radius:7px;color:#9aa6b2;margin:2px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+nav .it:hover{background:#111827}nav .it.on{background:#172033;color:#fff}
+nav .it em{font-style:normal;background:#e5484d;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+nav .me{margin-top:auto;font-size:12px;color:var(--mut);padding:10px 6px;border-top:1px solid var(--line)}
+main{padding:20px 22px;overflow:auto;min-width:0}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}.head h2{margin:0;font-size:18px}
+.head .grow{flex:1}
+.srch{background:#111827;border:1px solid #232c3d;border-radius:7px;padding:7px 10px;color:#fff;width:240px;max-width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.st{background:#111827;border:1px solid var(--line);border-radius:10px;padding:12px}.st div{color:var(--mut);font-size:12px}.st b{font-size:22px}
+.st.hot{border-color:#5a3a0c;background:#1d160a}.st.hot b{color:#f0c060}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.panel h3{margin:0;padding:11px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+.wrapx{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 12px;border-top:1px solid #1a2130;text-align:left;white-space:nowrap;vertical-align:middle}th{color:var(--mut);font-weight:400;border-top:0}
+td small{color:var(--mut)}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.t{border-radius:4px;padding:2px 7px;font-size:11.5px}
+.t-bkash{background:#3a0d22;color:#ff7bb0}.t-nagad{background:#3a250a;color:#ffb35c}.t-rocket{background:#2a1233;color:#d79bf0}.t-bank{background:#14234a;color:#8fb0ff}
+.t-ok{background:#12391f;color:#7be0a8}.t-wait{background:#2b2f3d;color:#c0c7d3}.t-lock{background:#14234a;color:#8fb0ff}.t-no{background:#3d1214;color:#ff8a8e}.t-gold{background:#3d2b0b;color:#f0c060}
+.a{border:0;border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer;margin-right:4px}
+.a.y{background:#16803c;color:#fff}.a.n{background:#2b2f3d;color:#ffb1b4}.a.g{background:#1f2937;color:#c9d4e3}
+.key{font-family:Consolas,monospace;background:#0b1a12;border:1px solid #1f5a37;color:#8ff0b8;border-radius:6px;padding:3px 8px}
+.toast{position:fixed;right:18px;bottom:18px;background:#12391f;color:#b8f5d2;border:1px solid #1f6b43;border-radius:9px;padding:12px 14px;max-width:380px;display:none;z-index:9}
+.toast.on{display:block}.toast.err{background:#3d1214;color:#ffc1c3;border-color:#6b1f24}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.pad{padding:6px 14px 14px}
+.demo{background:#3d2b0b;color:#f0c060;border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:8}
+.dlg{background:#0f1420;border:1px solid #2b3550;border-radius:12px;padding:20px;width:100%;max-width:420px}
+.dlg h3{margin:0 0 8px}
+@media(max-width:760px){#login{grid-template-columns:1fr}#login .side{display:none}#app{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;padding:8px;gap:4px}nav .brand,nav .me{display:none}nav .it{white-space:nowrap}main{padding:14px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="lang.js"></script>
+</head><body>
+
+<!-- ============================================================ login -->
+<div id="login" class="hide">
+  <div class="side"><div class="brandbig"><img class="logo" src="logo.png" alt="Creative Assistant"><div class="names"><div class="n1">Creative Assistant</div><div class="n2">Admin</div></div></div><p>ইউজার, পেমেন্ট আর Activation Key — সব এক জায়গায়</p></div>
+  <div class="form"><div class="lang" data-lang></div><div class="box">
+    <h2 style="margin:0 0 4px">লগইন</h2><div style="color:var(--mut);font-size:13px">শুধু মালিকের জন্য</div>
+    <label class="field"><span>ইমেইল</span><input id="lEmail" type="email" autocomplete="username"></label>
+    <label class="field"><span>পাসওয়ার্ড</span><div style="position:relative"><input id="lPass" type="password" autocomplete="current-password" style="padding-right:42px">
+      <button type="button" id="lEye" title="পাসওয়ার্ড দেখান" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:#9aa6b2;cursor:pointer;padding:6px;display:flex">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="lEyeSlash" d="M3 3l18 18"/></svg></button></div></label>
+    <div style="text-align:right;margin:-4px 0 12px;font-size:12.5px"><a href="#" id="lForgot">পাসওয়ার্ড ভুলে গেছেন?</a></div>
+    <button class="btn full" id="lGo">লগইন</button>
+    <div class="or">অথবা</div>
+    <button class="btn ghost full" id="lGoogle">G &nbsp;Google দিয়ে লগইন</button>
+    <div class="msg" id="lMsg"></div>
+    <div style="font-size:12.5px;color:var(--mut);margin-top:14px">প্রথমবার? <a href="#" id="lSignup">মালিকের অ্যাকাউন্ট খুলুন</a> (উপরে ইমেইল আর নতুন পাসওয়ার্ড দিয়ে)</div>
+  </div></div>
+</div>
+
+<!-- ============================================================ new password (after the reset e-mail link) -->
+<div id="reset" class="hide" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="box" style="width:100%;max-width:330px">
+    <h2 style="margin:0 0 4px">নতুন পাসওয়ার্ড</h2><div style="color:var(--mut);font-size:13px" id="rWho"></div>
+    <label class="field"><span>নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</span><input id="rPass" type="password" autocomplete="new-password"></label>
+    <label class="field"><span>আবার লিখুন</span><input id="rPass2" type="password" autocomplete="new-password"></label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut)"><input type="checkbox" id="rShow"> পাসওয়ার্ড দেখান</label>
+    <button class="btn full" id="rGo" style="margin-top:12px">পাসওয়ার্ড বদলান</button>
+    <div class="msg" id="rMsg"></div>
+  </div>
+</div>
+
+<!-- ============================================================ app -->
+<div id="app" class="hide">
+  <nav>
+    <div class="brand"><img class="logo" src="logo.png" alt="Creative Assistant">Admin</div>
+    <div class="it on" data-v="home">সারসংক্ষেপ</div>
+    <div class="it" data-v="orders">পেমেন্ট যাচাই <em id="nPend" class="hide">0</em></div>
+    <div class="it" data-v="keys">Activation Key</div>
+    <div class="it" data-v="users">ইউজার</div>
+    <div class="it" data-v="activity">ব্যবহার</div>
+    <div class="it" data-v="notices">নোটিশ</div>
+    <div class="it" data-v="settings">সেটিংস</div>
+    <div class="me"><div class="lang" data-lang style="margin-bottom:10px"></div><div id="meMail"></div><a href="#" id="logout">লগআউট</a></div>
+  </nav>
+  <main><div id="demoNote" class="demo hide">ডেমো — এখনো ডেটাবেসের সাথে যুক্ত হয়নি। যা দেখছেন সব নমুনা।</div><div id="view"></div></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var C = window.CA_CONFIG || {}, DEMO = !C.supabaseUrl || !C.supabaseAnonKey;
+  var sb = DEMO ? null : supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var METHOD = { bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', bank: 'ব্যাংক' };
+  var view = 'home', data = { orders: [], licenses: [], profiles: [], activity: [], notices: [], settings: {} };
+
+  function toast(t, err) { var x = $('toast'); x.textContent = t; x.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(function () { x.className = 'toast'; }, 6000); }
+  function ago(d) {
+    if (!d) return '—'; var s = (Date.now() - new Date(d)) / 1000;
+    if (s < 60) return 'এইমাত্র'; if (s < 3600) return Math.floor(s / 60) + ' মিনিট আগে'; if (s < 86400) return Math.floor(s / 3600) + ' ঘণ্টা আগে';
+    if (s < 172800) return 'গতকাল'; return new Date(d).toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function money(n) { return n == null ? '—' : '৳' + Number(n).toLocaleString('en-US'); }
+  function nameOf(uid) { var p = data.profiles.find(function (x) { return x.id === uid; }); return p ? (p.name || p.email) : '—'; }
+  function mailOf(uid) { var p = data.profiles.find(function (x) { return x.id === uid; }); return p ? p.email : ''; }
+
+  // ------------------------------------------------------------------ demo data
+  function demoData() {
+    var u = [['u1', 'রহিম উদ্দিন', 'rahim@gmail.com'], ['u2', 'সুমি আক্তার', 'sumi@gmail.com'], ['u3', 'তানভীর', 'tanvir@yahoo.com'], ['u4', 'করিম', 'karim@gmail.com'], ['u5', 'রাফি', 'rafi@gmail.com']];
+    var now = Date.now(), h = 3600e3;
+    data.profiles = u.map(function (x, i) { return { id: x[0], name: x[1], email: x[2], blocked: false, created_at: new Date(now - (i + 2) * 86400e3), last_seen: new Date(now - i * 5 * h) }; });
+    data.orders = [
+      { id: 7, user_id: 'u2', name: 'সুমি আক্তার', email: 'sumi@gmail.com', method: 'bkash', sender: '01712-XXX345', trx_id: 'CK29LQ8XZ1', amount: 999, status: 'pending', created_at: new Date(now - 0.1 * h) },
+      { id: 6, user_id: 'u3', name: 'তানভীর', email: 'tanvir@yahoo.com', method: 'nagad', sender: '01819-XXX902', trx_id: '73HX9K2P', amount: 999, status: 'pending', created_at: new Date(now - h) },
+      { id: 5, user_id: 'u5', name: 'রাফি', email: 'rafi@gmail.com', method: 'bank', sender: 'DBBL …4471', trx_id: 'FT2611290033', amount: 999, status: 'pending', created_at: new Date(now - 20 * h) },
+      { id: 2, user_id: 'u1', name: 'রহিম উদ্দিন', email: 'rahim@gmail.com', method: 'bkash', sender: '01911-XXX120', trx_id: 'BJ71KQ0PX2', amount: 999, status: 'confirmed', created_at: new Date(now - 72 * h) }
+    ];
+    data.licenses = [
+      { id: 1, key: 'EDX-8F2K-Q7LM-3XPA', user_id: 'u1', status: 'active', device_name: 'DESKTOP-7H2', device_os: 'Windows', activated_at: new Date(now - 70 * h), created_at: new Date(now - 71 * h) },
+      { id: 2, key: 'EDX-1QA9-ZZ4T-88KM', user_id: 'u4', status: 'active', device_name: "Karim's MacBook", device_os: 'Mac', activated_at: new Date(now - 30 * h), created_at: new Date(now - 31 * h) }
+    ];
+    data.activity = [
+      { user_id: 'u1', kind: 'tool', detail: 'Smart Cut', device_name: 'DESKTOP-7H2', at: new Date(now - 0.2 * h) },
+      { user_id: 'u2', kind: 'order', detail: 'bkash CK29LQ8XZ1', at: new Date(now - 0.1 * h) },
+      { user_id: 'u4', kind: 'activate_refused', detail: "locked to Karim's MacBook", device_name: 'OFFICE-PC', at: new Date(now - 9 * h) },
+      { user_id: 'u4', kind: 'login', detail: '', device_name: "Karim's MacBook", at: new Date(now - 30 * h) }
+    ];
+    data.notices = [];
+    data.settings = { price: { amount: null, label: 'EditX Pro · ১ কম্পিউটার' }, payment: { bkash: { number: '', type: 'Personal' }, nagad: { number: '', type: 'Personal' }, rocket: { number: '', type: 'Personal' }, bank: { text: '' } }, contact: { whatsapp: '', email: 'creative.assistant92@gmail.com' } };
+  }
+
+  // ------------------------------------------------------------------ loading
+  async function load() {
+    if (DEMO) { if (!data.profiles.length) demoData(); return draw(); }
+    var q = await Promise.all([
+      sb.from('orders').select('*').order('created_at', { ascending: false }).limit(500),
+      sb.from('licenses').select('*').order('created_at', { ascending: false }).limit(1000),
+      sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
+      sb.from('activity').select('*').order('at', { ascending: false }).limit(300),
+      sb.from('notices').select('*').order('created_at', { ascending: false }),
+      sb.from('settings').select('*')
+    ]);
+    var err = q.find(function (r) { return r.error; });
+    if (err) { toast('ডেটা আনা গেল না: ' + err.error.message, true); }
+    data.orders = q[0].data || []; data.licenses = q[1].data || []; data.profiles = q[2].data || [];
+    data.activity = q[3].data || []; data.notices = q[4].data || [];
+    data.settings = {}; (q[5].data || []).forEach(function (r) { data.settings[r.key] = r.value; });
+    draw();
+  }
+  async function rpc(name, args) {
+    if (DEMO) return demoRpc(name, args);
+    var r = await sb.rpc(name, args); if (r.error) throw new Error(r.error.message); return r.data;
+  }
+  function demoKey() { var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'EDX'; for (var i = 0; i < 3; i++) { s += '-'; for (var j = 0; j < 4; j++) s += c[Math.floor(Math.random() * c.length)]; } return s; }
+  function demoRpc(name, a) {
+    if (name === 'confirm_order') { var o = data.orders.find(function (x) { return x.id === a.p_order; }); o.status = 'confirmed'; var k = demoKey(); data.licenses.unshift({ id: Date.now(), key: k, user_id: o.user_id, order_id: o.id, status: 'active', created_at: new Date() }); return k; }
+    if (name === 'reject_order') { var o2 = data.orders.find(function (x) { return x.id === a.p_order; }); o2.status = 'rejected'; o2.note = a.p_note; return null; }
+    if (name === 'make_key_for') { var p = data.profiles.find(function (x) { return x.email === a.p_email; }); if (!p) throw new Error('no account with that e-mail'); var k2 = demoKey(); data.licenses.unshift({ id: Date.now(), key: k2, user_id: p.id, status: 'active', created_at: new Date() }); return k2; }
+  }
+  async function upd(table, id, row, idCol) {
+    if (DEMO) { var t = data[table === 'profiles' ? 'profiles' : table].find(function (x) { return x[idCol || 'id'] === id; }); Object.assign(t, row); return; }
+    var r = await sb.from(table).update(row).eq(idCol || 'id', id); if (r.error) throw new Error(r.error.message);
+  }
+
+  // ------------------------------------------------------------------ views
+  function pending() { return data.orders.filter(function (o) { return o.status === 'pending'; }); }
+  function draw() {
+    var n = pending().length; $('nPend').textContent = n; $('nPend').classList.toggle('hide', !n);
+    document.querySelectorAll('nav .it').forEach(function (x) { x.classList.toggle('on', x.dataset.v === view); });
+    $('view').innerHTML = V[view]();
+    (A[view] || function () {})();
+  }
+  function orderRows(list, withButtons) {
+    if (!list.length) return '<div class="empty">' + (withButtons ? 'কোনো পেমেন্ট যাচাই বাকি নেই ✓' : 'কিছু নেই') + '</div>';
+    return '<div class="wrapx"><table><tr><th>কখন</th><th>নাম / ইমেইল</th><th>মাধ্যম</th><th>যে নম্বর থেকে</th><th>TrxID</th><th>টাকা</th><th></th></tr>' +
+      list.map(function (o) {
+        var st = o.status === 'pending' ? '<button class="a y" data-ok="' + o.id + '">✓ Confirm</button><button class="a n" data-no="' + o.id + '">✕ বাতিল</button>'
+          : o.status === 'confirmed' ? '<span class="t t-ok">Confirm হয়েছে</span>' : '<span class="t t-no">বাতিল</span>' + (o.note ? ' <small>' + esc(o.note) + '</small>' : '');
+        return '<tr><td>' + ago(o.created_at) + '</td><td>' + esc(o.name) + '<br><small>' + esc(o.email) + '</small></td><td><span class="t t-' + o.method + '">' + METHOD[o.method] + '</span></td><td>' + esc(o.sender) + '</td><td><b>' + esc(o.trx_id) + '</b></td><td>' + money(o.amount) + '</td><td>' + st + '</td></tr>';
+      }).join('') + '</table></div>';
+  }
+  function keyRows(list) {
+    if (!list.length) return '<div class="empty">এখনো কোনো Key নেই</div>';
+    return '<div class="wrapx"><table><tr><th>Key</th><th>ইউজার</th><th>অবস্থা</th><th>কম্পিউটার</th><th>তৈরি</th><th></th></tr>' +
+      list.map(function (l) {
+        var st = l.status !== 'active' ? '<span class="t t-no">বন্ধ</span>' : l.device_name ? '<span class="t t-lock">🔒 লক</span>' + (l.allow_move ? ' <span class="t t-gold">PC বদলানো যাবে</span>' : '') : '<span class="t t-wait">নতুন · বসানো হয়নি</span>';
+        var b = '<button class="a g" data-copy="' + esc(l.key) + '">📋 কপি</button><button class="a g" data-mail="' + l.id + '">✉ ইমেইল</button>';
+        if (l.status === 'active' && l.device_name && !l.allow_move) b += '<button class="a g" data-move="' + l.id + '">PC বদলের অনুমতি</button>';
+        b += l.status === 'active' ? '<button class="a n" data-off="' + l.id + '">বন্ধ করুন</button>' : '<button class="a g" data-on="' + l.id + '">আবার চালু</button>';
+        return '<tr><td><span class="key">' + esc(l.key) + '</span></td><td>' + esc(nameOf(l.user_id)) + '<br><small>' + esc(mailOf(l.user_id)) + '</small></td><td>' + st + '</td><td>' + (l.device_name ? esc(l.device_name) + ' · ' + esc(l.device_os || '') : '—') + '</td><td>' + ago(l.created_at) + '</td><td>' + b + '</td></tr>';
+      }).join('') + '</table></div>';
+  }
+  var KIND = { login: 'লগইন', order: 'পেমেন্ট পাঠিয়েছে', activate: 'Key চালু করেছে', activate_refused: '⚠ অন্য PC-তে Key দিতে চেয়েছে', tool: 'Tool চালিয়েছে' };
+  function actRows(list) {
+    if (!list.length) return '<div class="empty">এখনো কিছু নেই</div>';
+    return '<div class="wrapx"><table><tr><th>কখন</th><th>ইউজার</th><th>কী করেছে</th><th>কম্পিউটার</th></tr>' + list.map(function (a) {
+      return '<tr><td>' + ago(a.at) + '</td><td>' + esc(nameOf(a.user_id)) + '</td><td>' + esc(KIND[a.kind] || a.kind) + (a.detail ? ' <small>' + esc(a.detail) + '</small>' : '') + '</td><td>' + esc(a.device_name || '—') + '</td></tr>';
+    }).join('') + '</table></div>';
+  }
+  var V = {
+    home: function () {
+      var month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+      var inc = data.orders.filter(function (o) { return o.status === 'confirmed' && new Date(o.created_at) >= month; }).reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
+      var today = data.profiles.filter(function (p) { return p.last_seen && Date.now() - new Date(p.last_seen) < 86400e3; }).length;
+      return '<div class="head"><h2>সারসংক্ষেপ</h2></div><div class="stats">' +
+        '<div class="st"><div>মোট ইউজার</div><b>' + data.profiles.length + '</b></div>' +
+        '<div class="st"><div>EditX চালু (Key)</div><b>' + data.licenses.filter(function (l) { return l.status === 'active'; }).length + '</b></div>' +
+        '<div class="st"><div>আজ সক্রিয়</div><b>' + today + '</b></div>' +
+        '<div class="st hot"><div>যাচাই বাকি</div><b>' + pending().length + '</b></div>' +
+        '<div class="st"><div>এ মাসের আয়</div><b>' + money(inc) + '</b></div></div>' +
+        '<div class="panel"><h3>⏳ পেমেন্ট যাচাই — bKash/Nagad অ্যাপে TrxID মিলিয়ে Confirm দিন</h3>' + orderRows(pending(), true) + '</div>' +
+        '<div class="panel"><h3>সাম্প্রতিক ব্যবহার</h3>' + actRows(data.activity.slice(0, 8)) + '</div>';
+    },
+    orders: function () {
+      return '<div class="head"><h2>পেমেন্ট যাচাই</h2><span class="grow"></span><input class="srch" id="q" placeholder="🔍 নাম, ইমেইল, TrxID…"></div>' +
+        '<div class="panel"><h3>অপেক্ষায়</h3>' + orderRows(pending(), true) + '</div>' +
+        '<div class="panel"><h3>আগের সব</h3><div id="oldOrders">' + orderRows(data.orders.filter(function (o) { return o.status !== 'pending'; })) + '</div></div>';
+    },
+    keys: function () {
+      return '<div class="head"><h2>Activation Key</h2><span class="grow"></span><input class="srch" id="q" placeholder="🔍 Key, নাম, ইমেইল, কম্পিউটার…"><button class="btn" id="giveKey">+ পেমেন্ট ছাড়া Key দিন</button></div>' +
+        '<div class="panel"><h3>১ Key = ১ কম্পিউটার। অন্য PC-তে চালাতে চাইলে "PC বদলের অনুমতি" দিন।</h3><div id="keyList">' + keyRows(data.licenses) + '</div></div>';
+    },
+    users: function () {
+      return '<div class="head"><h2>ইউজার</h2><span class="grow"></span><input class="srch" id="q" placeholder="🔍 নাম বা ইমেইল…"></div><div class="panel"><div id="userList"></div></div>';
+    },
+    activity: function () { return '<div class="head"><h2>ব্যবহার</h2></div><div class="panel">' + actRows(data.activity) + '</div>'; },
+    notices: function () {
+      return '<div class="head"><h2>নোটিশ</h2></div><div class="grid2"><div class="panel"><h3>নতুন নোটিশ — সবার EditX-এর 🔔-তে যাবে</h3><div class="pad">' +
+        '<label class="field"><span>শিরোনাম</span><input id="nTitle"></label><label class="field"><span>লেখা</span><textarea id="nBody" rows="3"></textarea></label>' +
+        '<label class="field"><span>লিংক (ইচ্ছা হলে)</span><input id="nLink" placeholder="https://"></label><button class="btn" id="nSend">পাঠান</button></div></div>' +
+        '<div class="panel"><h3>আগের নোটিশ</h3>' + (data.notices.length ? '<div class="wrapx"><table>' + data.notices.map(function (n) { return '<tr><td><b>' + esc(n.title) + '</b><br><small>' + esc(n.body || '') + '</small></td><td>' + ago(n.created_at) + '</td></tr>'; }).join('') + '</table></div>' : '<div class="empty">এখনো কোনো নোটিশ নেই</div>') + '</div></div>';
+    },
+    settings: function () {
+      var s = data.settings, p = s.payment || {}, pr = s.price || {}, c = s.contact || {};
+      var row = function (k, lab) { var v = p[k] || {}; return '<div style="display:grid;grid-template-columns:1fr 130px;gap:8px"><label class="field"><span>' + lab + ' নম্বর</span><input data-pay="' + k + '" value="' + esc(v.number || '') + '" placeholder="01XXXXXXXXX"></label><label class="field"><span>ধরন</span><select data-ptype="' + k + '">' + ['Personal', 'Agent', 'Merchant'].map(function (t) { return '<option' + (v.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label></div>'; };
+      return '<div class="head"><h2>সেটিংস</h2></div><div class="grid2">' +
+        '<div class="panel"><h3>দাম</h3><div class="pad"><label class="field"><span>EditX-এর দাম (টাকা) — খালি রাখলে ইউজার দাম দেখবে না</span><input id="sPrice" type="number" min="0" value="' + (pr.amount == null ? '' : pr.amount) + '"></label>' +
+        '<label class="field"><span>দামের পাশে লেখা</span><input id="sLabel" value="' + esc(pr.label || '') + '"></label></div></div>' +
+        '<div class="panel"><h3>কোথায় টাকা পাঠাবে</h3><div class="pad">' + row('bkash', 'bKash') + row('nagad', 'Nagad') + row('rocket', 'Rocket') +
+        '<label class="field"><span>ব্যাংক (অ্যাকাউন্টের নাম, নম্বর, ব্যাংক, শাখা)</span><textarea id="sBank" rows="3">' + esc((p.bank || {}).text || '') + '</textarea></label></div></div>' +
+        '<div class="panel"><h3>যোগাযোগ</h3><div class="pad"><label class="field"><span>WhatsApp নম্বর</span><input id="sWa" value="' + esc(c.whatsapp || '') + '"></label>' +
+        '<label class="field"><span>ইমেইল</span><input id="sMail" value="' + esc(c.email || '') + '"></label></div></div></div>' +
+        '<button class="btn" id="sSave">সেভ করুন</button>';
+    }
+  };
+  var A = {
+    home: bindRows, orders: function () { bindRows(); search('q', function (t) { $('oldOrders').innerHTML = orderRows(data.orders.filter(function (o) { return o.status !== 'pending' && (o.name + o.email + o.trx_id + o.sender).toLowerCase().indexOf(t) >= 0; })); }); },
+    keys: function () {
+      bindRows();
+      search('q', function (t) { $('keyList').innerHTML = keyRows(data.licenses.filter(function (l) { return (l.key + nameOf(l.user_id) + mailOf(l.user_id) + (l.device_name || '')).toLowerCase().indexOf(t) >= 0; })); bindRows(); });
+      $('giveKey').onclick = function () {
+        dialog('<h3>পেমেন্ট ছাড়া Key দিন</h3><div style="color:var(--mut);font-size:13px">টিম মেম্বার বা উপহার — যার অ্যাকাউন্ট আছে তার ইমেইল দিন</div><label class="field"><span>ইমেইল</span><input id="gMail"></label>', 'Key বানান', async function () {
+          var k = await rpc('make_key_for', { p_email: $('gMail').value.trim() }); await load(); showKey(k, $('gMail') ? $('gMail').value : '');
+        });
+      };
+    },
+    users: function () {
+      var drawU = function (t) {
+        var list = data.profiles.filter(function (p) { return ((p.name || '') + p.email).toLowerCase().indexOf(t || '') >= 0; });
+        $('userList').innerHTML = list.length ? '<div class="wrapx"><table><tr><th>নাম</th><th>ইমেইল</th><th>EditX</th><th>শেষ দেখা</th><th>যোগ দিয়েছে</th><th></th></tr>' + list.map(function (p) {
+          var l = data.licenses.find(function (x) { return x.user_id === p.id && x.status === 'active'; });
+          return '<tr><td>' + esc(p.name || '—') + '</td><td>' + esc(p.email) + '</td><td>' + (p.blocked ? '<span class="t t-no">ব্লক</span>' : l ? '<span class="t t-ok">চালু</span>' : '<span class="t t-wait">ফ্রি</span>') + '</td><td>' + ago(p.last_seen) + '</td><td>' + ago(p.created_at) + '</td><td>' +
+            (p.blocked ? '<button class="a g" data-unblock="' + p.id + '">আনব্লক</button>' : '<button class="a n" data-block="' + p.id + '">ব্লক</button>') + '</td></tr>';
+        }).join('') + '</table></div>' : '<div class="empty">কেউ নেই</div>';
+        $('userList').querySelectorAll('[data-block],[data-unblock]').forEach(function (b) {
+          b.onclick = async function () { try { await upd('profiles', b.dataset.block || b.dataset.unblock, { blocked: !!b.dataset.block }); await load(); toast(b.dataset.block ? 'ব্লক করা হলো' : 'আনব্লক হলো'); } catch (e) { toast(e.message, true); } };
+        });
+      };
+      drawU(''); search('q', drawU);
+    },
+    notices: function () {
+      $('nSend').onclick = async function () {
+        var row = { title: $('nTitle').value.trim(), body: $('nBody').value.trim(), link: $('nLink').value.trim() || null };
+        if (!row.title) return toast('শিরোনাম লিখুন', true);
+        try { if (DEMO) data.notices.unshift(Object.assign({ created_at: new Date() }, row)); else { var r = await sb.from('notices').insert(row); if (r.error) throw new Error(r.error.message); } await load(); toast('নোটিশ পাঠানো হলো'); } catch (e) { toast(e.message, true); }
+      };
+    },
+    settings: function () {
+      $('sSave').onclick = async function () {
+        var pay = { bank: { text: $('sBank').value.trim() } };
+        document.querySelectorAll('[data-pay]').forEach(function (i) { pay[i.dataset.pay] = { number: i.value.trim(), type: document.querySelector('[data-ptype="' + i.dataset.pay + '"]').value }; });
+        var rows = [
+          { key: 'price', value: { amount: $('sPrice').value === '' ? null : Number($('sPrice').value), label: $('sLabel').value.trim() } },
+          { key: 'payment', value: pay },
+          { key: 'contact', value: { whatsapp: $('sWa').value.trim(), email: $('sMail').value.trim() } }
+        ];
+        try { if (DEMO) rows.forEach(function (r) { data.settings[r.key] = r.value; }); else { var r = await sb.from('settings').upsert(rows); if (r.error) throw new Error(r.error.message); } toast('সেভ হয়েছে — ইউজাররা Manager-এ এগুলোই দেখবে'); } catch (e) { toast(e.message, true); }
+      };
+    }
+  };
+  function search(id, fn) { var i = $(id); if (i) i.oninput = function () { fn(i.value.trim().toLowerCase()); }; }
+  function bindRows() {
+    var v = $('view');
+    v.querySelectorAll('[data-ok]').forEach(function (b) {
+      b.onclick = async function () {
+        b.disabled = true; var o = data.orders.find(function (x) { return String(x.id) === b.dataset.ok; });
+        try { var k = await rpc('confirm_order', { p_order: Number(b.dataset.ok) }); await load(); showKey(k, o && o.email, o && o.name); } catch (e) { b.disabled = false; toast(e.message, true); }
+      };
+    });
+    v.querySelectorAll('[data-no]').forEach(function (b) {
+      b.onclick = function () {
+        dialog('<h3>পেমেন্ট বাতিল</h3><label class="field"><span>কারণ (ইউজার দেখবে)</span><input id="rNote" value="TrxID মেলেনি"></label>', 'বাতিল করুন', async function () {
+          await rpc('reject_order', { p_order: Number(b.dataset.no), p_note: $('rNote').value.trim() }); await load(); toast('বাতিল হলো — ইউজার Manager-এ কারণ দেখবে');
+        });
+      };
+    });
+    v.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { copy(b.dataset.copy); }; });
+    v.querySelectorAll('[data-mail]').forEach(function (b) { b.onclick = function () { var l = data.licenses.find(function (x) { return String(x.id) === b.dataset.mail; }); mail(l.key, mailOf(l.user_id), nameOf(l.user_id)); }; });
+    v.querySelectorAll('[data-move]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.move), { allow_move: true }); await load(); toast('ইউজার এখন নতুন কম্পিউটারে Key দিতে পারবে। দিলেই পুরোনোটা ছেড়ে যাবে।'); } catch (e) { toast(e.message, true); } }; });
+    v.querySelectorAll('[data-off]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.off), { status: 'disabled' }); await load(); toast('Key বন্ধ করা হলো'); } catch (e) { toast(e.message, true); } }; });
+    v.querySelectorAll('[data-on]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.on), { status: 'active' }); await load(); toast('Key আবার চালু'); } catch (e) { toast(e.message, true); } }; });
+  }
+  function copy(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('কপি হয়েছে: ' + t); }, function () { prompt(window.T ? T('কপি করুন:') : 'কপি করুন:', t); }); }
+  function mail(key, to, name) {
+    var sub = 'আপনার EditX Activation Key', body = 'প্রিয় ' + (name || '') + ',\n\nআপনার পেমেন্ট পাওয়া গেছে। আপনার EditX Activation Key:\n\n' + key + '\n\nCreative Assistant খুলে EditX-এর পাশে "Key দিন" চেপে এটা বসান। Key-টা একটা কম্পিউটারেই চলবে।\n\nধন্যবাদ,\nCreative Assistant';
+    window.open('https://mail.google.com/mail/?view=cm&to=' + encodeURIComponent(to || '') + '&su=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body), '_blank');
+  }
+  function showKey(k, to, name) {
+    dialog('<h3>✓ Key তৈরি হয়েছে</h3><p style="color:var(--mut);font-size:13px;margin:4px 0 12px">' + esc(name || to || '') + '-এর জন্য</p><div style="text-align:center;margin:10px 0 16px"><span class="key" style="font-size:18px;padding:8px 12px">' + esc(k) + '</span></div>' +
+      '<div style="display:flex;gap:8px"><button class="btn ghost" id="kCopy" style="flex:1">📋 কপি</button><button class="btn ghost" id="kMail" style="flex:1">✉ Gmail-এ পাঠান</button></div>', 'ঠিক আছে', function () {});
+    $('kCopy').onclick = function () { copy(k); }; $('kMail').onclick = function () { mail(k, to, name); };
+  }
+  function dialog(html, okText, onOk) {
+    var s = document.createElement('div'); s.className = 'shade';
+    s.innerHTML = '<div class="dlg">' + html + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-x>বন্ধ</button><button class="btn" data-go>' + okText + '</button></div><div class="msg err" data-m></div></div>';
+    document.body.appendChild(s);
+    var close = function () { s.remove(); };
+    s.querySelector('[data-x]').onclick = close; s.onclick = function (e) { if (e.target === s) close(); };
+    s.querySelector('[data-go]').onclick = async function () { try { await onOk(); close(); } catch (e) { s.querySelector('[data-m]').textContent = e.message; } };
+  }
+
+  // ------------------------------------------------------------------ sign in
+  document.querySelectorAll('nav .it').forEach(function (x) { x.onclick = function () { view = x.dataset.v; draw(); }; });
+  async function start() {
+    if (DEMO) { $('demoNote').classList.remove('hide'); $('meMail').textContent = 'ডেমো'; $('app').classList.remove('hide'); return load(); }
+    var s = (await sb.auth.getSession()).data.session;
+    if (s && RECOVERY) { $('login').classList.add('hide'); $('app').classList.add('hide'); $('rWho').textContent = s.user.email; $('reset').classList.remove('hide'); $('rPass').focus(); return; }
+    if (!s) { $('login').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    var adm = await sb.rpc('is_admin');
+    if (!adm.data) { $('login').classList.remove('hide'); $('lMsg').className = 'msg err'; $('lMsg').textContent = s.user.email + ' মালিকের অ্যাকাউন্ট নয়।'; await sb.auth.signOut(); return; }
+    $('meMail').textContent = s.user.email; $('login').classList.add('hide'); $('app').classList.remove('hide');
+    await load();
+    sb.channel('admin').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, function () { load(); toast('নতুন পেমেন্ট এসেছে — যাচাই করুন'); }).subscribe();
+    setInterval(load, 60000);
+  }
+  // ------------------------------------------------------------------ forgot password
+  // The e-mail link comes back to this page with "type=recovery"; supabase-js signs in from it, then we ask for the new one.
+  var RECOVERY = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
+  if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY' && !RECOVERY) { RECOVERY = true; start(); } });
+  $('lForgot').onclick = async function (e) {
+    e.preventDefault();
+    var em = $('lEmail').value.trim();
+    if (!em) { $('lMsg').className = 'msg err'; $('lMsg').textContent = 'আগে উপরে আপনার ইমেইল লিখুন, তারপর আবার চাপুন।'; $('lEmail').focus(); return; }
+    if (DEMO) { $('lMsg').className = 'msg err'; $('lMsg').textContent = 'ডেমোতে কাজ করে না।'; return; }
+    $('lMsg').className = 'msg'; $('lMsg').textContent = '…';
+    var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.href.split('#')[0].split('?')[0] });
+    if (r.error) { $('lMsg').className = 'msg err'; $('lMsg').textContent = 'মেইল পাঠানো গেল না: ' + r.error.message; return; }
+    $('lMsg').className = 'msg ok'; $('lMsg').textContent = em + '-এ একটা মেইল গেছে। মেইলের "Reset Password" link এই একই browser-এ খুলুন — নতুন পাসওয়ার্ড দেওয়ার ঘর আসবে।';
+  };
+  $('rShow').onchange = function () { $('rPass').type = $('rPass2').type = this.checked ? 'text' : 'password'; };
+  $('rPass2').onkeydown = function (e) { if (e.key === 'Enter') $('rGo').click(); };
+  $('rGo').onclick = async function () {
+    var a = $('rPass').value, b = $('rPass2').value;
+    $('rMsg').className = 'msg err';
+    if (a.length < 8) { $('rMsg').textContent = 'কমপক্ষে ৮ অক্ষর দিন।'; return; }
+    if (a !== b) { $('rMsg').textContent = 'দুই ঘরের পাসওয়ার্ড মেলেনি।'; return; }
+    $('rMsg').className = 'msg'; $('rMsg').textContent = '…';
+    var r = await sb.auth.updateUser({ password: a });
+    if (r.error) { $('rMsg').className = 'msg err'; $('rMsg').textContent = 'বদলানো গেল না: ' + r.error.message; return; }
+    RECOVERY = false; history.replaceState(null, '', location.pathname);
+    $('rMsg').className = 'msg ok'; $('rMsg').textContent = 'পাসওয়ার্ড বদলানো হয়েছে।';
+    setTimeout(function () { $('reset').classList.add('hide'); start(); }, 900);
+  };
+  $('lGo').onclick = async function () {
+    $('lMsg').className = 'msg'; $('lMsg').textContent = '…';
+    var r = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim(), password: $('lPass').value });
+    if (r.error) { $('lMsg').className = 'msg err'; $('lMsg').textContent = 'লগইন হলো না: ' + r.error.message; return; }
+    $('lMsg').textContent = ''; start();
+  };
+  $('lSignup').onclick = async function (e) {
+    e.preventDefault();
+    var em = $('lEmail').value.trim(), pw = $('lPass').value;
+    if (!em || pw.length < 8) { $('lMsg').className = 'msg err'; $('lMsg').textContent = 'ইমেইল আর কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।'; return; }
+    var r = await sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.href.split('#')[0] } });
+    if (r.error) { $('lMsg').className = 'msg err'; $('lMsg').textContent = 'হলো না: ' + r.error.message; return; }
+    if (r.data.session) return start();
+    $('lMsg').className = 'msg ok'; $('lMsg').textContent = 'অ্যাকাউন্ট তৈরি হয়েছে। ' + em + '-এ একটা মেইল গেছে — খুলে Confirm চাপুন, তারপর এখানে লগইন করুন।';
+  };
+  $('lEye').onclick = function () {
+    var show = $('lPass').type === 'password';
+    $('lPass').type = show ? 'text' : 'password';
+    $('lEyeSlash').style.display = show ? 'none' : '';
+    $('lEye').title = show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান';
+  };
+  $('lPass').onkeydown = function (e) { if (e.key === 'Enter') $('lGo').click(); };
+  $('lGoogle').onclick = function () { sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0] } }); };
+  $('logout').onclick = async function (e) { e.preventDefault(); if (sb) await sb.auth.signOut(); location.reload(); };
+  start();
+})();
+</script>
+</body></html>
