@@ -299,7 +299,7 @@ td small{color:var(--mut)}
       search('q', function (t) { $('keyList').innerHTML = keyRows(data.licenses.filter(function (l) { return (l.key + nameOf(l.user_id) + mailOf(l.user_id) + (l.device_name || '')).toLowerCase().indexOf(t) >= 0; })); bindRows(); });
       $('giveKey').onclick = function () {
         dialog('<h3>পেমেন্ট ছাড়া Key দিন</h3><div style="color:var(--mut);font-size:13px">টিম মেম্বার বা উপহার — যার অ্যাকাউন্ট আছে তার ইমেইল দিন</div><label class="field"><span>ইমেইল</span><input id="gMail"></label>', 'Key বানান', async function () {
-          var k = await rpc('make_key_for', { p_email: $('gMail').value.trim() }); await load(); showKey(k, $('gMail') ? $('gMail').value : '');
+          var em = $('gMail').value.trim(); var r = String(await rpc('make_key_for', { p_email: em })).split('|'); await load(); showKey(r[0], em, '', r[1]);
         });
       };
     },
@@ -343,7 +343,7 @@ td small{color:var(--mut)}
     v.querySelectorAll('[data-ok]').forEach(function (b) {
       b.onclick = async function () {
         b.disabled = true; var o = data.orders.find(function (x) { return String(x.id) === b.dataset.ok; });
-        try { var k = await rpc('confirm_order', { p_order: Number(b.dataset.ok) }); await load(); showKey(k, o && o.email, o && o.name); } catch (e) { b.disabled = false; toast(e.message, true); }
+        try { var r = String(await rpc('confirm_order', { p_order: Number(b.dataset.ok) })).split('|'); await load(); showKey(r[0], o && o.email, o && o.name, r[1]); } catch (e) { b.disabled = false; toast(e.message, true); }
       };
     });
     v.querySelectorAll('[data-no]').forEach(function (b) {
@@ -354,7 +354,7 @@ td small{color:var(--mut)}
       };
     });
     v.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { copy(b.dataset.copy); }; });
-    v.querySelectorAll('[data-mail]').forEach(function (b) { b.onclick = function () { var l = data.licenses.find(function (x) { return String(x.id) === b.dataset.mail; }); mail(l.key, mailOf(l.user_id), nameOf(l.user_id)); }; });
+    v.querySelectorAll('[data-mail]').forEach(function (b) { b.onclick = async function () { b.disabled = true; var r = await sendKeyMail(Number(b.dataset.mail)); b.disabled = false; toast(r.msg, !r.ok); }; });
     v.querySelectorAll('[data-move]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.move), { allow_move: true }); await load(); toast('ইউজার এখন নতুন কম্পিউটারে Key দিতে পারবে। দিলেই পুরোনোটা ছেড়ে যাবে।'); } catch (e) { toast(e.message, true); } }; });
     v.querySelectorAll('[data-off]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.off), { status: 'disabled' }); await load(); toast('Key বন্ধ করা হলো'); } catch (e) { toast(e.message, true); } }; });
     v.querySelectorAll('[data-on]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.on), { status: 'active' }); await load(); toast('Key আবার চালু'); } catch (e) { toast(e.message, true); } }; });
@@ -364,10 +364,27 @@ td small{color:var(--mut)}
     var sub = 'আপনার EditX Activation Key', body = 'প্রিয় ' + (name || '') + ',\n\nআপনার পেমেন্ট পাওয়া গেছে। আপনার EditX Activation Key:\n\n' + key + '\n\nCreative Assistant খুলে EditX-এর পাশে "Key দিন" চেপে এটা বসান। Key-টা একটা কম্পিউটারেই চলবে।\n\nধন্যবাদ,\nCreative Assistant';
     window.open('https://mail.google.com/mail/?view=cm&to=' + encodeURIComponent(to || '') + '&su=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body), '_blank');
   }
-  function showKey(k, to, name) {
+  // The key goes to the buyer by itself: key_mail_prep writes it into the buyer's account data, then Supabase sends our
+  // "Magic Link" template (a key mail, server/mail-templates/magic-link.html) to the account's e-mail.
+  async function sendKeyMail(lid) {
+    if (DEMO) return { ok: true, msg: 'ডেমো — আসলে মেইল যায়নি' };
+    try {
+      var em = await rpc('key_mail_prep', { p_license: lid });
+      var res = await fetch(C.supabaseUrl + '/auth/v1/otp', { method: 'POST', headers: { apikey: C.supabaseAnonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: em, create_user: false }) });
+      if (res.status === 429) return { ok: false, msg: 'এক মিনিট পরে আবার পাঠান (একই ইমেইলে খুব তাড়াতাড়ি পাঠানো যায় না)।' };
+      if (!res.ok) { var t = await res.text(); return { ok: false, msg: 'মেইল গেল না: ' + t.slice(0, 160) }; }
+      return { ok: true, msg: '✓ Key ইমেইলে পাঠানো হয়েছে: ' + em, to: em };
+    } catch (e) { return { ok: false, msg: 'মেইল গেল না: ' + e.message }; }
+  }
+  function showKey(k, to, name, lid) {
     dialog('<h3>✓ Key তৈরি হয়েছে</h3><p style="color:var(--mut);font-size:13px;margin:4px 0 12px">' + esc(name || to || '') + '-এর জন্য</p><div style="text-align:center;margin:10px 0 16px"><span class="key" style="font-size:18px;padding:8px 12px">' + esc(k) + '</span></div>' +
-      '<div style="display:flex;gap:8px"><button class="btn ghost" id="kCopy" style="flex:1">📋 কপি</button><button class="btn ghost" id="kMail" style="flex:1">✉ Gmail-এ পাঠান</button></div>', 'ঠিক আছে', function () {});
-    $('kCopy').onclick = function () { copy(k); }; $('kMail').onclick = function () { mail(k, to, name); };
+      '<div class="msg" id="kSent" style="text-align:center;margin:-4px 0 10px">' + (lid ? '✉ ইমেইলে পাঠানো হচ্ছে…' : '') + '</div>' +
+      '<div style="display:flex;gap:8px"><button class="btn ghost" id="kCopy" style="flex:1">📋 কপি</button><button class="btn ghost" id="kMail" style="flex:1">' + (lid ? '✉ আবার পাঠান' : '✉ Gmail-এ পাঠান') + '</button></div>', 'ঠিক আছে', function () {});
+    var sent = function (r) { var m = $('kSent'); if (m) { m.className = 'msg ' + (r.ok ? 'ok' : 'err'); m.textContent = r.msg; } };
+    $('kCopy').onclick = function () { copy(k); };
+    $('kMail').onclick = lid ? async function () { sent({ ok: true, msg: '✉ পাঠানো হচ্ছে…' }); sent(await sendKeyMail(Number(lid))); } : function () { mail(k, to, name); };
+    if (lid) sendKeyMail(Number(lid)).then(sent);
   }
   function dialog(html, okText, onOk) {
     var s = document.createElement('div'); s.className = 'shade';
