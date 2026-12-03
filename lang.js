@@ -66,6 +66,10 @@
     'EditX-এর দাম (টাকা) — খালি রাখলে ইউজার দাম দেখবে না': 'EditX price (Tk) — leave empty and users see no price',
     'দামের পাশে লেখা': 'Text next to the price', 'WhatsApp নম্বর': 'WhatsApp number', 'যোগাযোগ': 'Contact',
     'সেভ করুন': 'Save', 'সেভ হয়েছে — ইউজাররা Manager-এ এগুলোই দেখবে': 'Saved — users see these in the Manager',
+    'একটা Key কয়টা কম্পিউটারে চলবে, − / + দিয়ে ঠিক করুন। পুরোনো PC "সরান" দিলে সেই জায়গায় নতুন PC-তে Key দেওয়া যাবে।': 'Set with − / + how many computers a key may run on. "Remove" an old PC to free its place for a new one.',
+    'সরান': 'Remove', 'এই কম্পিউটার সরান': 'Remove this computer', 'কম্পিউটার কমান': 'Fewer computers', 'আরও কম্পিউটার': 'More computers',
+    'এই কম্পিউটার সরাবেন?': 'Remove this computer?', 'কম্পিউটার সরানো হলো — ওখানে EditX আর চলবে না': 'Computer removed — EditX stops working there',
+    'এই Key এখন ': 'This key now runs on ', 'টা কম্পিউটারে চলবে': ' computers',
     '১ Key = ১ কম্পিউটার। অন্য PC-তে চালাতে চাইলে': '1 key = 1 computer. To use it on another PC',
     '🔍 নাম, ইমেইল, TrxID…': '🔍 Name, e-mail, TrxID…', '🔍 Key, নাম, ইমেইল, কম্পিউটার…': '🔍 Key, name, e-mail, computer…',
     '🔍 নাম বা ইমেইল…': '🔍 Name or e-mail…', 'Inbox-এ না পেলে Spam folder-এ দেখুন।': 'Not in your Inbox? Look in the Spam folder.', 'দিন।': '.'
