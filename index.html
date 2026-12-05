@@ -170,7 +170,7 @@ td small{color:var(--mut)}
       { id: 2, key: 'EDX-1QA9-ZZ4T-88KM', user_id: 'u4', status: 'active', device_name: "Karim's MacBook", device_os: 'Mac', activated_at: new Date(now - 30 * h), created_at: new Date(now - 31 * h) }
     ];
     data.activity = [
-      { user_id: 'u1', kind: 'tool', detail: 'Smart Cut', device_name: 'DESKTOP-7H2', at: new Date(now - 0.2 * h) },
+      { user_id: 'u1', kind: 'tool', detail: 'Smart Editor', device_name: 'DESKTOP-7H2', at: new Date(now - 0.2 * h) },
       { user_id: 'u2', kind: 'order', detail: 'bkash CK29LQ8XZ1', at: new Date(now - 0.1 * h) },
       { user_id: 'u4', kind: 'activate_refused', detail: "locked to Karim's MacBook", device_name: 'OFFICE-PC', at: new Date(now - 9 * h) },
       { user_id: 'u4', kind: 'login', detail: '', device_name: "Karim's MacBook", at: new Date(now - 30 * h) }
@@ -228,14 +228,14 @@ td small{color:var(--mut)}
       list.map(function (o) {
         var st = o.status === 'pending' ? '<button class="a y" data-ok="' + o.id + '">✓ Confirm</button><button class="a n" data-no="' + o.id + '">✕ বাতিল</button>'
           : o.status === 'confirmed' ? '<span class="t t-ok">Confirm হয়েছে</span>' : '<span class="t t-no">বাতিল</span>' + (o.note ? ' <small>' + esc(o.note) + '</small>' : '');
-        return '<tr><td>' + ago(o.created_at) + '<br>' + (o.product === 'smartcut' ? '<span class="t t-gold">Smart Cut · ১ মাস</span>' : '<span class="t t-lock">EditX</span>') + '</td><td>' + esc(o.name) + '<br><small>' + esc(o.email) + '</small></td><td><span class="t t-' + o.method + '">' + METHOD[o.method] + '</span></td><td>' + esc(o.sender) + '</td><td><b>' + esc(o.trx_id) + '</b></td><td>' + money(o.amount) + '</td><td>' + st + '</td></tr>';
+        return '<tr><td>' + ago(o.created_at) + '<br>' + (o.product === 'smartcut' ? '<span class="t t-gold">Smart Editor · ১ মাস</span>' : '<span class="t t-lock">EditX</span>') + '</td><td>' + esc(o.name) + '<br><small>' + esc(o.email) + '</small></td><td><span class="t t-' + o.method + '">' + METHOD[o.method] + '</span></td><td>' + esc(o.sender) + '</td><td><b>' + esc(o.trx_id) + '</b></td><td>' + money(o.amount) + '</td><td>' + st + '</td></tr>';
       }).join('') + '</table></div>';
   }
   function keyRows(list) {
     if (!list.length) return '<div class="empty">এখনো কোনো Key নেই</div>';
-    return '<div class="wrapx"><table><tr><th>Key</th><th>ইউজার</th><th>অবস্থা</th><th>কম্পিউটার</th><th>Smart Cut</th><th>তৈরি</th><th></th></tr>' +
+    return '<div class="wrapx"><table><tr><th>Key</th><th>ইউজার</th><th>অবস্থা</th><th>কম্পিউটার</th><th>Smart Editor</th><th>তৈরি</th><th></th></tr>' +
       list.map(function (l) {
-        // Smart Cut days belong to the buyer (006): one ৳99 covers all his PCs
+        // Smart Editor days belong to the buyer (006): one ৳99 covers all his PCs
         var pr = data.profiles.find(function (p) { return p.id === l.user_id; }) || {};
         var su = pr.smartcut_until || l.smartcut_until;
         var sd = su ? Math.ceil((new Date(su) - Date.now()) / 86400e3) : null;
@@ -246,7 +246,7 @@ td small{color:var(--mut)}
         var life = sd != null && sd > 20000;   // 🎁 lifetime free = date in 2099
         var sc = life ? '<span class="t t-gold">🎁 আজীবন ফ্রি</span> <button class="a n s" data-life="' + l.id + '" data-v="0">ফ্রি বাতিল</button>'
           : (sd == null ? '—' : sd > 0 ? '<span class="t t-ok">আরও ' + sd + ' দিন</span>' : '<span class="t t-no">শেষ</span>') +
-            ' <button class="a g" data-sc="' + l.id + '">+৩০ দিন</button> <button class="a g" data-life="' + l.id + '" data-v="1" title="Smart Cut সারা জীবন ফ্রি">🎁 আজীবন ফ্রি</button>';
+            ' <button class="a g" data-sc="' + l.id + '">+৩০ দিন</button> <button class="a g" data-life="' + l.id + '" data-v="1" title="Smart Editor সারা জীবন ফ্রি">🎁 আজীবন ফ্রি</button>';
         var pcs = '<div class="pcs"><span class="pcn">' + devs.length + '/' + mx + '</span><button class="a g s" data-maxd="' + l.id + '" data-d="-1" title="কম্পিউটার কমান">−</button><button class="a g s" data-maxd="' + l.id + '" data-d="1" title="আরও কম্পিউটার">+</button></div>' +
           devs.map(function (d) { return '<div class="pc">' + esc(d.device_name || '?') + ' <small>' + esc(d.device_os || '') + '</small>' + (d.id ? ' <button class="a n s" data-rmdev="' + d.id + '" title="এই কম্পিউটার সরান">সরান</button>' : '') + '</div>'; }).join('');
         var st = l.status !== 'active' ? '<span class="t t-no">বন্ধ</span>' : devs.length ? '<span class="t t-lock">🔒 লক</span>' + (l.allow_move ? ' <span class="t t-gold">PC বদলানো যাবে</span>' : '') : '<span class="t t-wait">নতুন · বসানো হয়নি</span>';
@@ -302,7 +302,7 @@ td small{color:var(--mut)}
       return '<div class="head"><h2>সেটিংস</h2></div><div class="grid2">' +
         '<div class="panel"><h3>দাম</h3><div class="pad"><label class="field"><span>EditX-এর দাম (টাকা) — খালি রাখলে ইউজার দাম দেখবে না</span><input id="sPrice" type="number" min="0" value="' + (pr.amount == null ? '' : pr.amount) + '"></label>' +
         '<label class="field"><span>দামের পাশে লেখা</span><input id="sLabel" value="' + esc(pr.label || '') + '"></label>' +
-        '<label class="field"><span>Smart Cut — প্রতি মাসের দাম (টাকা)</span><input id="sScPrice" type="number" min="0" value="' + (((s.price_smartcut || {}).amount) == null ? '' : s.price_smartcut.amount) + '"></label></div></div>' +
+        '<label class="field"><span>Smart Editor — প্রতি মাসের দাম (টাকা)</span><input id="sScPrice" type="number" min="0" value="' + (((s.price_smartcut || {}).amount) == null ? '' : s.price_smartcut.amount) + '"></label></div></div>' +
         '<div class="panel"><h3>কোথায় টাকা পাঠাবে</h3><div class="pad">' + row('bkash', 'bKash') + row('nagad', 'Nagad') + row('rocket', 'Rocket') +
         '<label class="field"><span>ব্যাংক (অ্যাকাউন্টের নাম, নম্বর, ব্যাংক, শাখা)</span><textarea id="sBank" rows="3">' + esc((p.bank || {}).text || '') + '</textarea></label></div></div>' +
         '<div class="panel"><h3>যোগাযোগ</h3><div class="pad"><label class="field"><span>WhatsApp নম্বর</span><input id="sWa" value="' + esc(c.whatsapp || '') + '"></label>' +
@@ -348,7 +348,7 @@ td small{color:var(--mut)}
         document.querySelectorAll('[data-pay]').forEach(function (i) { pay[i.dataset.pay] = { number: i.value.trim(), type: document.querySelector('[data-ptype="' + i.dataset.pay + '"]').value }; });
         var rows = [
           { key: 'price', value: { amount: $('sPrice').value === '' ? null : Number($('sPrice').value), label: $('sLabel').value.trim() } },
-          { key: 'price_smartcut', value: { amount: $('sScPrice').value === '' ? null : Number($('sScPrice').value), label: 'Smart Cut · ১ মাস' } },
+          { key: 'price_smartcut', value: { amount: $('sScPrice').value === '' ? null : Number($('sScPrice').value), label: 'Smart Editor · ১ মাস' } },
           { key: 'payment', value: pay },
           { key: 'contact', value: { whatsapp: $('sWa').value.trim(), email: $('sMail').value.trim() } }
         ];
@@ -362,7 +362,7 @@ td small{color:var(--mut)}
     v.querySelectorAll('[data-ok]').forEach(function (b) {
       b.onclick = async function () {
         b.disabled = true; var o = data.orders.find(function (x) { return String(x.id) === b.dataset.ok; });
-        try { var r = String(await rpc('confirm_order', { p_order: Number(b.dataset.ok) })).split('|'); await load(); if (r[0] === 'SMARTCUT') toast('✓ ' + ((o && o.name) || '') + '-এর Smart Cut চালু হলো — চলবে ' + r[1] + ' পর্যন্ত'); else showKey(r[0], o && o.email, o && o.name, r[1]); } catch (e) { b.disabled = false; toast(e.message, true); }
+        try { var r = String(await rpc('confirm_order', { p_order: Number(b.dataset.ok) })).split('|'); await load(); if (r[0] === 'SMARTCUT') toast('✓ ' + ((o && o.name) || '') + '-এর Smart Editor চালু হলো — চলবে ' + r[1] + ' পর্যন্ত'); else showKey(r[0], o && o.email, o && o.name, r[1]); } catch (e) { b.disabled = false; toast(e.message, true); }
       };
     });
     v.querySelectorAll('[data-no]').forEach(function (b) {
@@ -375,8 +375,8 @@ td small{color:var(--mut)}
     v.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { copy(b.dataset.copy); }; });
     v.querySelectorAll('[data-mail]').forEach(function (b) { b.onclick = async function () { b.disabled = true; var r = await sendKeyMail(Number(b.dataset.mail)); b.disabled = false; toast(r.msg, !r.ok); }; });
     v.querySelectorAll('[data-move]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.move), { allow_move: true }); await load(); toast('ইউজার এখন নতুন কম্পিউটারে Key দিতে পারবে। দিলেই পুরোনোটা ছেড়ে যাবে।'); } catch (e) { toast(e.message, true); } }; });
-    v.querySelectorAll('[data-sc]').forEach(function (b) { b.onclick = async function () { var l = data.licenses.find(function (x) { return String(x.id) === b.dataset.sc; }); var pr = data.profiles.find(function (p) { return p.id === l.user_id; }) || {}; var cur = pr.smartcut_until || l.smartcut_until; var base = Math.max(Date.now(), cur ? new Date(cur).getTime() : 0); try { await upd('profiles', l.user_id, { smartcut_until: new Date(base + 30 * 86400e3).toISOString() }); await load(); toast('Smart Cut আরও ৩০ দিন চালু করা হলো'); } catch (e) { toast(e.message, true); } }; });
-    v.querySelectorAll('[data-life]').forEach(function (b) { b.onclick = async function () { var l = data.licenses.find(function (x) { return String(x.id) === b.dataset.life; }); var on = b.dataset.v === '1'; var who = nameOf(l.user_id) || mailOf(l.user_id); if (!confirm(on ? who + (window.T ? T(' — Smart Cut সারা জীবন ফ্রি দেবেন?') : ' — Smart Cut সারা জীবন ফ্রি দেবেন?') : who + (window.T ? T(' — আজীবন ফ্রি বাতিল করবেন? Smart Cut এখনই বন্ধ হবে।') : ' — আজীবন ফ্রি বাতিল করবেন? Smart Cut এখনই বন্ধ হবে।'))) return; try { await upd('profiles', l.user_id, { smartcut_until: on ? '2099-12-31T00:00:00Z' : new Date().toISOString() }); await load(); toast(on ? 'Smart Cut এখন আজীবন ফ্রি 🎁' : 'আজীবন ফ্রি বাতিল হলো'); } catch (e) { toast(e.message, true); } }; });
+    v.querySelectorAll('[data-sc]').forEach(function (b) { b.onclick = async function () { var l = data.licenses.find(function (x) { return String(x.id) === b.dataset.sc; }); var pr = data.profiles.find(function (p) { return p.id === l.user_id; }) || {}; var cur = pr.smartcut_until || l.smartcut_until; var base = Math.max(Date.now(), cur ? new Date(cur).getTime() : 0); try { await upd('profiles', l.user_id, { smartcut_until: new Date(base + 30 * 86400e3).toISOString() }); await load(); toast('Smart Editor আরও ৩০ দিন চালু করা হলো'); } catch (e) { toast(e.message, true); } }; });
+    v.querySelectorAll('[data-life]').forEach(function (b) { b.onclick = async function () { var l = data.licenses.find(function (x) { return String(x.id) === b.dataset.life; }); var on = b.dataset.v === '1'; var who = nameOf(l.user_id) || mailOf(l.user_id); if (!confirm(on ? who + (window.T ? T(' — Smart Editor সারা জীবন ফ্রি দেবেন?') : ' — Smart Editor সারা জীবন ফ্রি দেবেন?') : who + (window.T ? T(' — আজীবন ফ্রি বাতিল করবেন? Smart Editor এখনই বন্ধ হবে।') : ' — আজীবন ফ্রি বাতিল করবেন? Smart Editor এখনই বন্ধ হবে।'))) return; try { await upd('profiles', l.user_id, { smartcut_until: on ? '2099-12-31T00:00:00Z' : new Date().toISOString() }); await load(); toast(on ? 'Smart Editor এখন আজীবন ফ্রি 🎁' : 'আজীবন ফ্রি বাতিল হলো'); } catch (e) { toast(e.message, true); } }; });
     v.querySelectorAll('[data-maxd]').forEach(function (b) { b.onclick = async function () { var l = data.licenses.find(function (x) { return String(x.id) === b.dataset.maxd; }); var n = Math.max(1, Math.min(20, (l.max_devices || 1) + Number(b.dataset.d))); if (n === (l.max_devices || 1)) return; try { await upd('licenses', l.id, { max_devices: n }); await load(); toast('এই Key এখন ' + n + 'টা কম্পিউটারে চলবে'); } catch (e) { toast(e.message, true); } }; });
     v.querySelectorAll('[data-rmdev]').forEach(function (b) { b.onclick = async function () { var d = (data.devices || []).find(function (x) { return String(x.id) === b.dataset.rmdev; }); if (!d || !confirm((window.T ? T('এই কম্পিউটার সরাবেন?') : 'এই কম্পিউটার সরাবেন?') + ' ' + (d.device_name || ''))) return; try { if (!DEMO) { var r = await sb.from('devices').delete().eq('id', d.id); if (r.error) throw new Error(r.error.message); } else data.devices = data.devices.filter(function (x) { return x !== d; }); await load(); toast('কম্পিউটার সরানো হলো — ওখানে EditX আর চলবে না'); } catch (e) { toast(e.message, true); } }; });
     v.querySelectorAll('[data-off]').forEach(function (b) { b.onclick = async function () { try { await upd('licenses', Number(b.dataset.off), { status: 'disabled' }); await load(); toast('Key বন্ধ করা হলো'); } catch (e) { toast(e.message, true); } }; });
