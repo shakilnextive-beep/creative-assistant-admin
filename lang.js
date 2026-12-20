@@ -22,6 +22,11 @@
     'দুই ঘরের পাসওয়ার্ড মেলেনি।': 'The two passwords do not match.', 'বদলানো গেল না:': 'Could not change it:',
     'পাসওয়ার্ড বদলানো হয়েছে।': 'Password changed.', 'লগআউট': 'Log out',
     // menu + pages
+    'Basic করুন': 'Make Basic', 'Pro করুন': 'Make Pro', 'এই Key এখন': 'This key is now', 'সেভ হয়েছে — কয়েক মিনিটে সবার EditX-এ পৌঁছাবে': 'Saved — reaches everyone’s EditX within minutes',
+    'টা বদল — এখনো সেভ হয়নি': ' changes — not saved yet', 'দাম (টাকা) — খালি রাখলে ইউজার দাম দেখবে না': 'Prices (taka) — leave empty to show no price',
+    'Basic থেকে Pro-তে Upgrade': 'Upgrade from Basic to Pro', 'বাকি highlight style': 'Other highlight styles', 'None আর Colour সবসময় Basic': 'None and Colour are always Basic',
+    'অনেক text একসাথে বদলানো সহ': 'incl. changing many texts at once',
+    'কোন tool কোন plan-এ — Basic = সবাই পাবে, Pro = শুধু Pro ক্রেতা। সেভ দিলে কয়েক মিনিটে সবার EditX-এ বদলে যাবে (update লাগবে না)। কোনো কিছু Basic থেকে Pro-তে নিলে Basic ক্রেতাদের কাছ থেকে সেটা চলে যাবে — আগে ঘোষণা দিন।': 'Which tool is in which plan — Basic = everyone, Pro = Pro buyers only. Saving changes everyone’s EditX within minutes (no update needed). Moving something from Basic to Pro takes it away from Basic buyers — announce it first.',
     'সারসংক্ষেপ': 'Overview', 'পেমেন্ট যাচাই': 'Payment check', 'ইউজার': 'Users', 'ব্যবহার': 'Activity',
     'নোটিশ': 'Notices', 'সেটিংস': 'Settings', 'ডেমো': 'Demo',
     'ডেমো — এখনো ডেটাবেসের সাথে যুক্ত হয়নি। যা দেখছেন সব নমুনা।': 'Demo — not connected to the database yet. Everything here is sample data.',
