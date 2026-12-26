@@ -129,6 +129,7 @@ td small{color:var(--mut)}
     <div class="it" data-v="keys">Activation Key</div>
     <div class="it" data-v="plans">Plans (Basic / Pro)</div>
     <div class="it" data-v="users">ইউজার</div>
+    <div class="it" data-v="stats">ভিজিটর ও Tools</div>
     <div class="it" data-v="activity">ব্যবহার</div>
     <div class="it" data-v="notices">নোটিশ</div>
     <div class="it" data-v="settings">সেটিংস</div>
@@ -208,6 +209,12 @@ td small{color:var(--mut)}
   }
   function demoKey() { var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'EDX'; for (var i = 0; i < 3; i++) { s += '-'; for (var j = 0; j < 4; j++) s += c[Math.floor(Math.random() * c.length)]; } return s; }
   function demoRpc(name, a) {
+    if (name === 'site_stats') { var k = a.p_days, H = 3600e3, N = Date.now(); return { visitors: 46 * k, tried: 21 * k, downloads: 9 * k, signups: 5 * k, payopen: 4 * k, ordered: 2 * k, confirmed: 2 * k,
+      days: [0, 1, 2].slice(0, k).map(function (i) { return { day: new Date(N - i * 24 * H).toISOString().slice(0, 10), visitors: 46 - i * 9, tried: 21 - i * 4, downloads: 9 - i * 2 }; }),
+      sources: [{ source: 'facebook', n: 31 }, { source: 'whatsapp', n: 9 }, { source: 'direct', n: 6 }], countries: [{ country: 'Bangladesh', n: 38 }, { country: 'India', n: 6 }, { country: 'Pakistan', n: 2 }],
+      gone: [{ name: 'তানভীর', email: 'tanvir@yahoo.com', pay_at: new Date(N - H), at: new Date(N - H), last_seen: new Date(N - 0.8 * H), plan: 'pro' }, { name: 'রাফি', email: 'rafi@gmail.com', at: new Date(N - 5 * H), last_seen: new Date(N - 5 * H) }],
+      tools: [{ tool: 'smartcut', uses: 34, users: 3 }, { tool: 'text', uses: 21, users: 4 }, { tool: 'transition', uses: 12, users: 2 }],
+      people: [{ name: 'রহিম উদ্দিন', email: 'rahim@gmail.com', total: 41, last_at: new Date(N - 0.2 * H), tools: [{ tool: 'smartcut', uses: 28 }, { tool: 'text', uses: 9 }, { tool: 'transition', uses: 4 }] }, { name: 'করিম', email: 'karim@gmail.com', total: 14, last_at: new Date(N - 9 * H), tools: [{ tool: 'text', uses: 12 }, { tool: 'subtitle', uses: 2 }] }] }; }
     if (name === 'confirm_order') { var o = data.orders.find(function (x) { return x.id === a.p_order; }); o.status = 'confirmed'; var k = demoKey(); data.licenses.unshift({ id: Date.now(), key: k, user_id: o.user_id, order_id: o.id, status: 'active', created_at: new Date() }); return k; }
     if (name === 'set_plan') { var l9 = data.licenses.find(function (x) { return x.id === a.p_license; }); if (l9) l9.plan = a.p_plan; return a.p_plan; }
     if (name === 'reject_order') { var o2 = data.orders.find(function (x) { return x.id === a.p_order; }); o2.status = 'rejected'; o2.note = a.p_note; return null; }
@@ -280,15 +287,39 @@ td small{color:var(--mut)}
     ['GRAPH & MOTION', 'graph', 'Graph', 'basic'], ['GRAPH & MOTION', 'track', 'Motion Tracker (Track + Smooth Shake)', 'basic'],
     ['GRAPH & MOTION', 'track.lock', 'Lock Object', 'pro', 1], ['GRAPH & MOTION', 'animate', 'Animations', 'basic'],
     ['COLOR & EFFECTS', 'lut', 'Color Presets', 'pro'], ['COLOR & EFFECTS', 'fx', 'Visual Effects', 'basic'],
-    ['LIBRARY', 'clips', 'Sequence Library', 'basic'], ['LIBRARY', 'edxbrowser', 'EditX Download / Browser', 'basic'],
+    ['LIBRARY', 'clips', 'Sequence Library', 'basic'], ['LIBRARY', 'edxbrowser', 'EditX Downloader / Browser', 'basic'],
     ['OTHER', 'cfx', 'Copy Effects', 'basic'], ['OTHER', 'theme', 'Theme (Creative Assistant)', 'pro']
   ];
-  var KIND = { login: 'লগইন', order: 'পেমেন্ট পাঠিয়েছে', activate: 'Key চালু করেছে', activate_refused: '⚠ অন্য PC-তে Key দিতে চেয়েছে', tool: 'Tool চালিয়েছে' };
+  var KIND = { login: 'লগইন', order: 'পেমেন্ট পাঠিয়েছে', activate: 'Key চালু করেছে', activate_refused: '⚠ অন্য PC-তে Key দিতে চেয়েছে', pay_open: 'পেমেন্ট ফর্ম খুলেছে', upgrade: 'Pro-তে Upgrade হয়েছে', tool: 'Tool চালিয়েছে' };
   function actRows(list) {
     if (!list.length) return '<div class="empty">এখনো কিছু নেই</div>';
     return '<div class="wrapx"><table><tr><th>কখন</th><th>ইউজার</th><th>কী করেছে</th><th>কম্পিউটার</th></tr>' + list.map(function (a) {
       return '<tr><td>' + ago(a.at) + '</td><td>' + esc(nameOf(a.user_id)) + '</td><td>' + esc(KIND[a.kind] || a.kind) + (a.detail ? ' <small>' + esc(a.detail) + '</small>' : '') + '</td><td>' + esc(a.device_name || '—') + '</td></tr>';
     }).join('') + '</table></div>';
+  }
+  // ---- visitors, people who stopped before paying, tools (server/008-stats.sql → site_stats)
+  var stats = null, stDays = 7;
+  var TOOL = { smartcut: 'Smart Editor', lut: 'Color Presets', fx: 'Visual Effects', edxbrowser: 'EditX Downloader', text: 'Text Presets', voice: 'Voice Enhancer', animate: 'Animations', clips: 'Sequence Library', track: 'Motion Tracker', subtitle: 'Auto Captions', sound: 'Music & SFX', silent: 'Silence Cut', graph: 'Graph', transition: 'Transitions', cfx: 'Copy Effects' };
+  var SRC = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', whatsapp: 'WhatsApp', search: 'Google', direct: 'সরাসরি লিংক', other: 'অন্য' };
+  var PLANN = { basic: 'EditX Basic', pro: 'EditX Pro', upgrade: 'Pro Upgrade' };
+  function tbl(head, rows, none) { return rows.length ? '<div class="wrapx"><table><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' : '<div class="empty">' + (none || 'এখনো কিছু নেই') + '</div>'; }
+  function statBody(s) {
+    var c = function (t, n, hot) { return '<div class="st' + (hot ? ' hot' : '') + '"><div>' + t + '</div><b>' + Number(n || 0) + '</b></div>'; };
+    return '<div class="stats">' + c('Website-এ ঢুকেছে', s.visitors) + c('Plugin চালিয়ে দেখেছে', s.tried) + c('Download চেপেছে', s.downloads) + c('অ্যাকাউন্ট খুলেছে', s.signups) + c('পেমেন্ট ফর্ম খুলেছে', s.payopen) + c('টাকা পাঠিয়েছে', s.ordered) + c('কিনেছে', s.confirmed) + '</div>' +
+      '<div class="panel"><h3>কিনতে গিয়ে ফিরে গেছে (' + s.gone.length + ')</h3>' + tbl(['নাম', 'ইমেইল', 'কত দূর গেছে', 'কোন Package', 'কখন', 'শেষ দেখা'], s.gone.map(function (g) {
+        return [esc(g.name || '—'), esc(g.email), g.refused ? '<span class="t t-no">পেমেন্ট বাতিল হয়েছে</span>' : g.pay_at ? '<span class="t t-gold">পেমেন্ট ফর্ম খুলেছে</span>' : '<span class="t t-wait">শুধু অ্যাকাউন্ট খুলেছে</span>', esc(PLANN[g.plan] || '—'), ago(g.at), ago(g.last_seen)]; }), 'কেউ ফিরে যায়নি ✓') + '</div>' +
+      '<div class="panel"><h3>কোন user কোন tool বেশি চালায়</h3>' + tbl(['নাম', 'ইমেইল', 'সবচেয়ে বেশি', 'মোট', 'শেষবার'], s.people.map(function (p) {
+        return [esc(p.name || '—'), esc(p.email), p.tools.slice(0, 4).map(function (t) { return esc(TOOL[t.tool] || t.tool) + ' <small>' + Number(t.uses) + ' বার</small>'; }).join(' · '), '<b>' + Number(p.total) + '</b>', ago(p.last_at)]; })) + '</div>' +
+      '<div class="grid2"><div class="panel"><h3>সবচেয়ে জনপ্রিয় tool</h3>' + tbl(['Tool', 'কতবার', 'কতজন'], s.tools.map(function (t) { return [esc(TOOL[t.tool] || t.tool), '<b>' + Number(t.uses) + '</b>', Number(t.users)]; })) + '</div>' +
+      '<div class="panel"><h3>কোথা থেকে এসেছে</h3>' + tbl(['জায়গা', 'কতজন'], s.sources.map(function (x) { return [esc(SRC[x.source] || x.source), '<b>' + Number(x.n) + '</b>']; })) + '</div>' +
+      '<div class="panel"><h3>কোন দেশ</h3>' + tbl(['দেশ', 'কতজন'], s.countries.map(function (x) { return [esc(x.country === 'other' ? 'অন্য' : x.country), '<b>' + Number(x.n) + '</b>']; })) + '</div></div>' +
+      '<div class="panel"><h3>দিন অনুযায়ী</h3>' + tbl(['তারিখ', 'ঢুকেছে', 'চালিয়ে দেখেছে', 'Download'], s.days.map(function (d) { return [esc(d.day), '<b>' + Number(d.visitors) + '</b>', Number(d.tried), Number(d.downloads)]; })) + '</div>' +
+      '<div style="color:var(--mut);font-size:12.5px;line-height:1.7">Website-এ যারা শুধু ঢোকে তাদের নাম জানা যায় না, শুধু সংখ্যা। নাম দেখা যায় Creative Assistant-এ অ্যাকাউন্ট খুললে। Tool-এর হিসাবে ১০ মিনিটের কাজ = ১ বার।</div>';
+  }
+  async function loadStats() {
+    var d = stDays;
+    try { var r = await rpc('site_stats', { p_days: d }); if (d !== stDays) return; stats = r; if (view === 'stats') $('stBody').innerHTML = statBody(stats); }
+    catch (e) { if (view === 'stats' && !stats) $('stBody').innerHTML = '<div class="empty">আনা গেল না: ' + esc(e.message) + '</div>'; }
   }
   var V = {
     home: function () {
@@ -315,6 +346,10 @@ td small{color:var(--mut)}
     },
     users: function () {
       return '<div class="head"><h2>ইউজার</h2><span class="grow"></span><input class="srch" id="q" placeholder="🔍 নাম বা ইমেইল…"></div><div class="panel"><div id="userList"></div></div>';
+    },
+    stats: function () {
+      var opt = [[1, 'আজ'], [7, '৭ দিন'], [30, '৩০ দিন'], [365, '১ বছর']];
+      return '<div class="head"><h2>ভিজিটর ও Tools</h2><div class="grow"></div><div class="seg" id="stDays">' + opt.map(function (o) { return '<button data-d="' + o[0] + '"' + (o[0] === stDays ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div><div id="stBody">' + (stats ? statBody(stats) : '<div class="empty">আনা হচ্ছে…</div>') + '</div>';
     },
     activity: function () { return '<div class="head"><h2>ব্যবহার</h2></div><div class="panel">' + actRows(data.activity) + '</div>'; },
     notices: function () {
@@ -360,6 +395,10 @@ td small{color:var(--mut)}
           var em = $('gMail').value.trim(); var r = String(await rpc('make_key_for', { p_email: em, p_plan: $('gPlan').value })).split('|'); await load(); showKey(r[0], em, '', r[1]);
         });
       };
+    },
+    stats: function () {
+      $('stDays').onclick = function (e) { var d = Number(e.target.dataset.d); if (!d) return; stDays = d; stats = null; draw(); };
+      loadStats();
     },
     users: function () {
       var drawU = function (t) {
